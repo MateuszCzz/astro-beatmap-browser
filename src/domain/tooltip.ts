@@ -52,50 +52,51 @@ function foldedTip(el: HTMLElement): string | null {
 
 export const TIPS = {
     // difficulty params
-    sr: "Star rating\nAdjusted by mods if it applies.",
-    length: "Length\nAdjusted by mods if it applies.",
-    bpm: "Beats per minute\nAdjusted by mods if it applies.",
-    cs: "Circle size\nAdjusted by mods if it applies.",
-    ar: "Approach rate\nAdjusted by mods if it applies.",
-    od: "Overall difficulty\nAdjusted by mods if it applies.",
+    sr: "Star rating\nThe game's difficulty rating. More stars, harder.",
+    length: "Length\nHow long the map is.",
+    bpm: "Beats per minute\nHow fast the song is. Faster means more circles per second.",
+    cs: "Circle size\nHow big the circles are. Higher means smaller.",
+    ar: "Approach rate\nHow fast circles appear. Higher means less time to react.",
+    od: "Overall difficulty\nHow strict the map is. Higher means less room for error.",
 
     genre: "Genre",
     lang: "Language",
-    date: "Ranked Date\nThe date this map was ranked.",
+    date: "Ranked date\nWhen the map was ranked.",
+    //TODO:ADD date here like [XX/XX/XXXX] on every row
 
     // pp params
-    avg: "Median Gain\nMedian pp gained by players who managed to get this map into their top 100 scores, modified by play position.",
-    max: "Max pp\nHighest pp set by a player with this map:mod combo. Can be affected by Lazer, Hidden and Flashlight.",
-    score: "Farm score\nA calculated value comparing this map’s parameters against other maps in the same tier. For more, see the FAQ.",
+    avg: "Net pp gain\nThe pp a typical player gains by setting a play on this map.",
+    max: "Max pp\nThe highest pp a player has set on this map.",
+    score: "Farm score\nHow rewarding and reliable this map is for gaining pp. For more, see the FAQ.",
 
     // ratios
-    aimbias: "Aim bias\nHow much of the star rating comes from the distance between circles instead of their density. (bbydoll vs Tower Of Heaven DT) Adjusted by mods if it applies.",
-    top25: "Top25 rate\nHow often a score on this map ends up in a player’s top 25 scores.",
-    hd: "HD usage\nHow often players use Hidden when setting scores on this map.",
+    aimbias: "PP breakdown\nWhere the map's difficulty comes from.\nSpaced: the spacing between circles\nDense: the density of circles",
+    top25: "In top 25 rate\nHow often a play on this map ends up in a player's top 25.",
+    hd: "HD use rate\nHow often players use Hidden when playing this map.",
 
     // mods
     NM: "NM\nNo Mod",
     HR: "HR\nHard Rock",
-    DT: "DT\nDouble Time (Nightcore)",
-    DTHR: "HR + DT\nHard Rock and Double Time",
+    DT: "DT\nDouble Time",
+    DTHR: "HR + DT\nHard Rock and Double Time together",
 
     // tiers
-    T1: "Tier 1\nBased on players ranked 1 – 1k",
-    T2: "Tier 2\nBased on players ranked 1k – 10k",
-    T3: "Tier 3\nBased on players ranked 10k – 100k",
-    T4: "Tier 4\nBased on players ranked 100k – 500k",
+    T1: "Tier 1\nBased on the top 1k players",
+    T2: "Tier 2\nBased on 4-digit players",
+    T3: "Tier 3\nBased on 5-digit players",
+    T4: "Tier 4\nBased on 6-digit players",
 
     // flags
-    HDF: "HD Friendly\nOften played with the Hidden mod.",
-    SPACED: "Spaced\npp comes mostly from the spacing between circles.",
-    DENSE: "Dense\npp comes mostly from the density of circles.",
-    UNI: "Universal\nA older map played across several tiers, usually with different mods.",
-    RS: "Rising Star\nA newer map already proving to be a reliable source of pp.",
-    TFAV: "Tier Favorite\nA tier-wide staple, appearing in players’ top plays more often than any other.",
-    FPACK: "Farm Pack\nPart of a set where other difficulties are farmable in this tier.",
+    HDF: "HD friendly\nPlayers often use Hidden when playing this map.",
+    SPACED: "Very spaced\nMost of the difficulty comes from the spacing between circles.",
+    DENSE: "Very dense\nMost of the difficulty comes from the density of circles.",
+    UNI: "Universal\nA long-standing map played by most of the community, usually with different mods.",
+    RS: "Rising Star\nA newer map that is already a reliable way to gain pp.",
+    TFAV: "Tier favorite\nA map found in players' top plays more than any other.",
+    FPACK: "Farm Pack\nPart of a set that has multiple difficulties good for gaining pp.",
 
     // buttons
-    copy: "Copy difficulty ID",
-    copied: "Copied! Paste in osu song select or web beatmap browser",
-    dl: "Open in game (std osu!direct)",
+    copy: "Copy map ID",
+    copied: "Copied! Paste it in osu! song select or the web map browser",
+    dl: "Open in game",
 } as const;

@@ -27,7 +27,7 @@ const bar = computed(() => {
         :data-lead="bar.lead"
         :style="{ '--lead-mix': bar.mix + '%' }"
     >
-        <span class="bar-title">PP SOURCE</span>
+        <span class="bar-title">pp breakdown</span>
         <span class="bar-label" :class="{ 'is-lead': bar.lead === 'spacing' }">
             Spacing
         </span>
@@ -97,6 +97,7 @@ const bar = computed(() => {
 }
 
 .bar-title {
+    text-transform: uppercase;
     flex: none;
     margin-inline-end: 0.8em;
     font-size: 11px;

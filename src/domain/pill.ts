@@ -36,7 +36,7 @@ const PILLS = {
         fg: "#0F1C26",
     },
     HDF: {
-        label: "HD-Friendly",
+        label: "HD Friendly",
         bg: "#6B7280",
         fg: "#F3F4F6",
     },
@@ -51,7 +51,7 @@ const PILLS = {
         fg: "#21082e",
     },
     TFAV: {
-        label: "Tier-Favorite",
+        label: "Tier Favorite",
         bg: "#9d5c73",
         fg: "#140005",
     },

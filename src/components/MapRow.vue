@@ -266,7 +266,7 @@ const hiddenTagsTip = computed(() => {
                             v-bind="tip('top25')"
                         />
                         <RatioRing
-                            label="HD USAGE"
+                            label="HD RATE"
                             :value="row.hidden_ratio"
                             style="--ring-color: var(--blue)"
                             v-bind="tip('hd')"
