@@ -3,6 +3,7 @@ import { ref, reactive, nextTick, onMounted, onBeforeUnmount } from "vue";
 import {
     TIP_ATTR,
     TIP_LAZY_ATTR,
+    TIP_HOLD_ATTR,
     TIP_SELECTOR,
     readTip,
     splitTip,
@@ -15,6 +16,9 @@ const MAX_W = 250; // tooltip width cap
 const EDGE = 8; // min distance from edges
 const GAP_EL = 8; // element to tooltip gap; touch
 const GAP_CURSOR = 14; // cursor to tooltip gap
+const HOLD_MS = 450; // hold display delay; touch
+const HOLD_MAX_DISTANCE = 8; // distance range on hover
+const SWALLOW_MS = 350; // after hold delay
 
 const el = ref<HTMLElement | null>(null);
 const s = reactive({
@@ -28,6 +32,9 @@ let cur: HTMLElement | null = null; // element tooltip is showing for
 let pos: Point | null = null;
 let focusShown = false; // keyboard focus
 let raf = 0; // pending frame, max one reposition per frame
+
+let hold: { x: number; y: number; fired: boolean; timer: number } | null = null;
+let swallowClick = false;
 
 const size = { w: 0, h: 0 }; // tooltip size
 const view = { x: 0, y: 0, w: 0, h: 0 };
@@ -104,7 +111,22 @@ async function place(t: HTMLElement) {
     position(t);
 }
 
+function cancelHold() {
+    if (hold) clearTimeout(hold.timer);
+    hold = null;
+}
+
+function endHold(): boolean {
+    const fired = !!hold?.fired;
+    cancelHold();
+    if (!fired) return false;
+    swallowClick = true;
+    window.setTimeout(() => (swallowClick = false), SWALLOW_MS);
+    return true;
+}
+
 function hide() {
+    cancelHold();
     mo.disconnect();
     cancelAnimationFrame(raf);
     raf = 0;
@@ -135,7 +157,16 @@ const onOver = (e: PointerEvent) => {
     if (t && t !== cur) show(t, { at: { x: e.clientX, y: e.clientY } });
 };
 const onMove = (e: PointerEvent) => {
-    if (e.pointerType === "touch" || !cur || !pos) return;
+    if (e.pointerType === "touch") {
+        if (!hold || hold.fired) return;
+        if (
+            Math.hypot(e.clientX - hold.x, e.clientY - hold.y) >
+            HOLD_MAX_DISTANCE
+        )
+            cancelHold();
+        return;
+    }
+    if (!cur || !pos) return;
     if (!cur.isConnected) return hide(); // row was re-rendered away under the cursor
     pos = { x: e.clientX, y: e.clientY };
     if (!raf)
@@ -152,11 +183,43 @@ const onOut = (e: PointerEvent) => {
 
 // touch: pins tip above the element
 // hidden by taping, scrolling or resizing
-const onUp = (e: PointerEvent) => {
+const onDown = (e: PointerEvent) => {
     if (e.pointerType !== "touch") return;
     const t = tipOf(e);
+    if (!t?.hasAttribute(TIP_HOLD_ATTR)) return;
+    cancelHold();
+    hold = {
+        x: e.clientX,
+        y: e.clientY,
+        fired: false,
+        timer: window.setTimeout(() => {
+            if (!hold) return;
+            hold.fired = true;
+            show(t, { touch: true });
+        }, HOLD_MS),
+    };
+};
+const onUp = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") return;
+    if (endHold()) return;
+    const t = tipOf(e);
+    if (t?.hasAttribute(TIP_HOLD_ATTR)) return hide();
     if (t && (t !== cur || t.matches("button,a"))) show(t, { touch: true });
     else hide();
+};
+const onCancel = (e: PointerEvent) => {
+    if (e.pointerType === "touch") cancelHold();
+};
+
+// block context menu when hold
+const onContext = (e: Event) => {
+    if (hold || swallowClick) e.preventDefault();
+};
+const onClickCapture = (e: MouseEvent) => {
+    if (!swallowClick) return;
+    swallowClick = false;
+    e.preventDefault();
+    e.stopPropagation();
 };
 
 // keyboard: pinned to the element until focus leaves
@@ -174,7 +237,14 @@ onMounted(() => {
     document.addEventListener("pointerover", onOver, { signal });
     document.addEventListener("pointermove", onMove, { signal });
     document.addEventListener("pointerout", onOut, { signal });
+    document.addEventListener("pointerdown", onDown, { signal });
     document.addEventListener("pointerup", onUp, { signal });
+    document.addEventListener("pointercancel", onCancel, { signal });
+    document.addEventListener("contextmenu", onContext, { signal });
+    document.addEventListener("click", onClickCapture, {
+        capture: true,
+        signal,
+    });
     document.addEventListener("focusin", onFocusIn, { signal });
     document.addEventListener("focusout", onFocusOut, { signal });
     const movers: (EventTarget | null)[] = [window, window.visualViewport];
@@ -232,5 +302,33 @@ onBeforeUnmount(() => {
     color: #fff;
     font-weight: 600;
     margin-bottom: 2px;
+}
+</style>
+
+<style>
+.tip-anchor {
+    justify-self: start; 
+    max-width: 100%;
+    padding-block: 0.375rem;
+    margin-block: -0.375rem;
+    cursor: help;
+}
+@media (hover: none) {
+    .tip-anchor {
+        text-decoration: underline dotted;
+        text-decoration-color: color-mix(
+            in srgb,
+            currentColor 45%,
+            transparent
+        );
+        text-underline-offset: 0.25em;
+    }
+}
+
+[data-tip-hold] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
 }
 </style>

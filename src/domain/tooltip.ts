@@ -1,10 +1,15 @@
 export const TIP_ATTR = "data-tip";
 export const TIP_LAZY_ATTR = "data-tip-lazy";
+export const TIP_HOLD_ATTR = "data-tip-hold";
 export const TIP_SELECTOR = `[${TIP_ATTR}],[${TIP_LAZY_ATTR}]`;
 
 const RESOLVERS = { folded: foldedTip };
 
 export type TipAttrs = Record<typeof TIP_ATTR, string>;
+export type HoldAttrs = Record<
+    typeof TIP_ATTR | typeof TIP_HOLD_ATTR,
+    string
+>;
 export type LazyKind = keyof typeof RESOLVERS;
 export type LazyAttrs = Record<typeof TIP_LAZY_ATTR, LazyKind>;
 export type TipKey = keyof typeof TIPS;
@@ -12,6 +17,10 @@ export type TipKey = keyof typeof TIPS;
 export const tipAttrs = (text: string): TipAttrs => ({ [TIP_ATTR]: text });
 export const tipText = (title: string, body: string) => `${title}\n${body}`;
 export const tip = (k: TipKey): TipAttrs => tipAttrs(TIPS[k]);
+export const tipHold = (k: TipKey): HoldAttrs => ({
+    ...tip(k),
+    [TIP_HOLD_ATTR]: "",
+});
 export const tipLazy = (kind: LazyKind): LazyAttrs => ({
     [TIP_LAZY_ATTR]: kind,
 });
