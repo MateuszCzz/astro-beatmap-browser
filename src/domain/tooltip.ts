@@ -97,6 +97,13 @@ export const TIPS = {
 
     // buttons
     copy: "Copy map ID",
-    copied: "Copied! Paste it in osu! song select or the web map browser",
+    copied: "Copied! Paste it in osu! song select or the web map browser.",
     dl: "Open in game",
+
+    // filter bar
+    depth: "Tags depth\nHow many of a map's tags count.\nPick that many or fewer: the map's top tags must include all your picks.\nPick more: all of the map's tags must be among your picks.",
+    tiers: "Rank tiers\nPlayers split into groups based on rank.\nTier 1: the top players\nTier 2: 4-digit players\nTier 3: 5-digit players\nTier 4: 6-digit players",
+    mods: "Mods\nOptional game modifiers that change how a map plays. NM means playing without any.",
+    badges: "Badges\nExtra labels marking notable features of maps. Hover a badge for details.",
+    badgesTouch: "Badges\nExtra labels marking notable features of maps. Press and hold a badge for details.",
 } as const;

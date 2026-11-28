@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { tip } from "../domain/tooltip";
+import type { TipKey } from "../domain/tooltip";
 
 const props = withDefaults(
     defineProps<{
@@ -7,6 +9,7 @@ const props = withDefaults(
         max: number;
         step?: number;
         label: string;
+        tipKey?: TipKey;
         format?: (n: number) => string;
     }>(),
     { step: 1 },
@@ -93,7 +96,12 @@ function thumbLabel(i: number) {
 
 <template>
     <div class="slider" :class="{ active }">
-        <span class="label">{{ label }}</span>
+        <span
+            class="label"
+            :class="{ 'tip-anchor': tipKey }"
+            v-bind="tipKey ? tip(tipKey) : {}"
+            >{{ label }}</span
+        >
         <span class="value">{{ text }}</span>
 
         <div class="inputs" @pointerdown="rememberGrab" @click="onTrackClick">

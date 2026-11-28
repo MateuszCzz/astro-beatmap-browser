@@ -18,6 +18,8 @@ import {
 } from "../domain/beatmap";
 import type { ModId, RangeDef, RangeKey, FlagKey } from "../domain/beatmap";
 import { pillFor } from "../domain/pill";
+import { tip, tipHold } from "../domain/tooltip";
+import type { TipKey } from "../domain/tooltip";
 import { useFilter } from "../composables/useFilter";
 import { useLookup } from "../composables/useLookup";
 import MultiSelect from "./MultiSelect.vue";
@@ -40,12 +42,21 @@ const TIER_BUTTONS = TIERS.map((t) => ({
 
 const MOD_BUTTONS = Object.entries(MODS).map(([id, key]) => {
     const pill = pillFor(key);
-    return { id: Number(id) as ModId, label: pill.label, style: pill.style };
+    return {
+        id: Number(id) as ModId,
+        label: pill.label,
+        style: pill.style,
+    };
 });
 
 const FLAG_BUTTONS = (Object.keys(FLAGS) as FlagKey[]).map((k) => {
     const pill = pillFor(k);
-    return { bit: FLAGS[k], label: pill.label, style: pill.style };
+    return {
+        bit: FLAGS[k],
+        key: k as TipKey,
+        label: pill.label,
+        style: pill.style,
+    };
 });
 
 const { state, activeRangeCount, reset, flushSliders } = useFilter();
@@ -327,6 +338,27 @@ const toOptions = (record: Record<number, string>) =>
 const genreOptions = toOptions(GENRES);
 const languageOptions = toOptions(LANGUAGES);
 
+const normLabel = (label: string) =>
+    label.trim().replace(/\s+/g, " ").toLowerCase();
+
+// slider label -> tooltip
+const RANGE_TIPS: Record<string, TipKey> = {
+    ar: "ar",
+    od: "od",
+    cs: "cs",
+    sr: "sr",
+    length: "length",
+    bpm: "bpm",
+    "ranked date": "date",
+    "in top 25 rate": "top25",
+    "aim/speed ratio": "aimbias",
+    "max pp": "max",
+    "pp net gain": "avg",
+    score: "score",
+};
+const rangeTip = (label: string): TipKey | undefined =>
+    RANGE_TIPS[normLabel(label)];
+
 const RANGE_ORDER = [
     "ar",
     "od",
@@ -342,14 +374,16 @@ const RANGE_ORDER = [
     "score",
 ];
 const rangeRank = (label: string) => {
-    const i = RANGE_ORDER.indexOf(
-        label.trim().replace(/\s+/g, " ").toLowerCase(),
-    );
+    const i = RANGE_ORDER.indexOf(normLabel(label));
     return i === -1 ? RANGE_ORDER.length : i;
 };
 const rangeSliders = (Object.entries(RANGES) as [RangeKey, RangeDef][])
     .map(([key, def]) => ({ key, ...def }))
     .sort((a, b) => rangeRank(a.label) - rangeRank(b.label));
+
+const badgesTip: TipKey = window.matchMedia("(hover: none)").matches
+    ? "badgesTouch"
+    : "badges";
 
 const mapperLabel = (id: number) => name("mappers", id);
 const tagLabel = (id: number) => name("tags", id);
@@ -387,7 +421,12 @@ const tagLabel = (id: number) => name("tags", id);
 
             <!-- tier -->
             <div class="group tier" role="radiogroup" aria-label="Tier">
-                <span class="group-label" aria-hidden="true">Tier</span>
+                <span
+                    class="group-label tip-anchor"
+                    aria-hidden="true"
+                    v-bind="tip('tiers')"
+                    >Tier</span
+                >
                 <div class="segment">
                     <label
                         v-for="{ tier, style } in TIER_BUTTONS"
@@ -408,7 +447,12 @@ const tagLabel = (id: number) => name("tags", id);
 
             <!-- mods -->
             <div class="group mods" role="group" aria-label="Mods">
-                <span class="group-label" aria-hidden="true">Mods</span>
+                <span
+                    class="group-label tip-anchor"
+                    aria-hidden="true"
+                    v-bind="tip('mods')"
+                    >Mods</span
+                >
                 <div class="chips">
                     <button
                         v-for="mod in MOD_BUTTONS"
@@ -532,7 +576,7 @@ const tagLabel = (id: number) => name("tags", id);
                                     label="Depth"
                                     :min="1"
                                     :max="5"
-                                    title="How many top tags to match"
+                                    tip-key="depth"
                                     @commit="flushSliders"
                                 />
                             </template>
@@ -588,7 +632,9 @@ const tagLabel = (id: number) => name("tags", id);
                 <!-- flags -->
                 <section class="sheet-section">
                     <h3 class="sheet-title">
-                        Badges
+                        <span class="tip-anchor" v-bind="tip(badgesTip)"
+                            >Badges</span
+                        >
                         <span v-if="activeFlagCount" class="sheet-count">
                             {{ activeFlagCount }} active
                         </span>
@@ -618,6 +664,7 @@ const tagLabel = (id: number) => name("tags", id);
                                 type="button"
                                 class="chip chip-sm"
                                 :style="flag.style"
+                                v-bind="tipHold(flag.key)"
                                 :aria-pressed="(state.flags & flag.bit) !== 0"
                                 @click="toggleFlag(flag.bit)"
                             >
@@ -670,6 +717,7 @@ const tagLabel = (id: number) => name("tags", id);
                             :key="range.key"
                             v-model="state.range[range.key]"
                             :label="range.label"
+                            :tip-key="rangeTip(range.label)"
                             :min="range.min"
                             :max="range.max"
                             :step="range.step"
@@ -699,13 +747,19 @@ const tagLabel = (id: number) => name("tags", id);
         <div class="footer">
             <!-- flags -->
             <div class="group flags" role="group" aria-label="Badges">
-                <span class="group-label" aria-hidden="true">Badges</span>
+                <span
+                    class="group-label tip-anchor"
+                    aria-hidden="true"
+                    v-bind="tip(badgesTip)"
+                    >Badges</span
+                >
                 <button
                     v-for="flag in FLAG_BUTTONS"
                     :key="flag.bit"
                     type="button"
                     class="chip chip-sm"
                     :style="flag.style"
+                    v-bind="tipHold(flag.key)"
                     :aria-pressed="(state.flags & flag.bit) !== 0"
                     @click="toggleFlag(flag.bit)"
                 >
@@ -1237,7 +1291,7 @@ const tagLabel = (id: number) => name("tags", id);
         display: block;
         position: fixed;
         inset: 0;
-        z-index: 99;
+        z-index: 97;
         background: rgb(0 0 0 / 0.6);
         transition: opacity v-bind(SHEET_DURATION) ease;
     }
@@ -1250,7 +1304,7 @@ const tagLabel = (id: number) => name("tags", id);
         --reveal-bottom: 6.5rem;
         position: fixed;
         inset: max(2.5rem, env(safe-area-inset-top)) 0 0;
-        z-index: 100;
+        z-index: 98;
         display: flex;
         flex-direction: column;
         overflow-y: auto;

@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { tip } from "../domain/tooltip";
+import type { TipKey } from "../domain/tooltip";
 
-const props = defineProps<{ min: number; max: number; label: string }>();
+const props = defineProps<{
+    min: number;
+    max: number;
+    label: string;
+    tipKey?: TipKey;
+}>();
 
 const model = defineModel<number>({ required: true });
 
@@ -24,7 +31,12 @@ function pick(v: number) {
 
 <template>
     <div class="step">
-        <span class="label">{{ label }}</span>
+        <span
+            class="label"
+            :class="{ 'tip-anchor': tipKey }"
+            v-bind="tipKey ? tip(tipKey) : {}"
+            >{{ label }}</span
+        >
 
         <div class="inputs">
             <div class="rail" aria-hidden="true">
