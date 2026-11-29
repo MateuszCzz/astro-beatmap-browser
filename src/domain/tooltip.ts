@@ -16,9 +16,14 @@ export type TipKey = keyof typeof TIPS;
 
 export const tipAttrs = (text: string): TipAttrs => ({ [TIP_ATTR]: text });
 export const tipText = (title: string, body: string) => `${title}\n${body}`;
-export const tip = (k: TipKey): TipAttrs => tipAttrs(TIPS[k]);
-export const tipHold = (k: TipKey): HoldAttrs => ({
-    ...tip(k),
+
+const withExtra = (k: TipKey, extra?: string) =>
+    extra ? `${TIPS[k]}\n${extra}` : TIPS[k];
+
+export const tip = (k: TipKey, extra?: string): TipAttrs =>
+    tipAttrs(withExtra(k, extra));
+export const tipHold = (k: TipKey, extra?: string): HoldAttrs => ({
+    ...tip(k, extra),
     [TIP_HOLD_ATTR]: "",
 });
 export const tipLazy = (kind: LazyKind): LazyAttrs => ({
@@ -28,7 +33,7 @@ export const tipLazy = (kind: LazyKind): LazyAttrs => ({
 export function splitTip(text: string): { title: string; body: string } {
     const nl = text.indexOf("\n");
     return nl < 0
-        ? { title: "", body: text }
+        ? { title: text, body: "" }
         : { title: text.slice(0, nl), body: text.slice(nl + 1) };
 }
 
@@ -61,8 +66,7 @@ export const TIPS = {
 
     genre: "Genre",
     lang: "Language",
-    date: "Ranked date\nWhen the map was ranked.",
-    //TODO:ADD date here like [XX/XX/XXXX] on every row
+    date: "Ranked date",
 
     // pp params
     avg: "Net pp gain\nThe pp a typical player gains by setting a play on this map.",

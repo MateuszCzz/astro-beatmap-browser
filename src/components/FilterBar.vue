@@ -349,7 +349,6 @@ const RANGE_TIPS: Record<string, TipKey> = {
     sr: "sr",
     length: "length",
     bpm: "bpm",
-    "ranked date": "date",
     "in top 25 rate": "top25",
     "aim/speed ratio": "aimbias",
     "max pp": "max",

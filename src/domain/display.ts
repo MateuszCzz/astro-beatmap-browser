@@ -98,6 +98,14 @@ export const relativeDateFormat = (date: number, now = loadedAt) => {
     return days === 0 ? "today" : rtf.format(-days, "day");
 };
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function dateFormat(d: number): string {
+    const y = Math.floor(d / 10000);
+    const m = Math.floor(d / 100) % 100;
+    return `${d % 100} ${MONTHS[m - 1]} ${y}`;
+}
+
 // aim_speed_ratio scale to 0 100 from aim/aim+speed, with set min max 
 export const RATIO_MIN = 3500;
 export const RATIO_MAX = 7500;

@@ -10,6 +10,7 @@ import {
     ratioFormat,
     aimSpeedScale,
     relativeDateFormat,
+    dateFormat,
 } from "../domain/display.ts";
 import { GENRES, LANGUAGES, type BeatmapParsed } from "../domain/beatmap";
 import { tip, tipLazy, tipAttrs, tipText } from "../domain/tooltip";
@@ -307,7 +308,7 @@ const hiddenTagsTip = computed(() => {
                         <span v-bind="tip('lang')">{{
                             LANGUAGES[row.language_id] ?? row.language_id
                         }}</span>
-                        <span v-bind="tip('date')">{{
+                        <span v-bind="tip('date', dateFormat(row.date))">{{
                             relativeDateFormat(row.date)
                         }}</span>
                     </div>
