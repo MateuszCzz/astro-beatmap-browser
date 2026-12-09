@@ -28,11 +28,15 @@ import StepSlider from "./StepSlider.vue";
 
 const props = defineProps<{ resultCount?: number }>();
 
-const SHEET_MS = 220;
-const SHEET_DURATION = `${SHEET_MS}ms`;
-
 const prefersReducedMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const sheetMs = () =>
+    parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+            "--duration-sheet",
+        ),
+    ) || 0;
 
 // get chips bg fg
 const TIER_BUTTONS = TIERS.map((t) => ({
@@ -251,10 +255,7 @@ function onSheetTouchEnd() {
     if (drag.y > Math.min(140, height * 0.25) || t.speed > 0.6) {
         // slide the rest of the way out, then close
         drag.y = height;
-        window.setTimeout(
-            () => (openMobileSheet.value = false),
-            prefersReducedMotion() ? 0 : SHEET_MS,
-        );
+        window.setTimeout(() => (openMobileSheet.value = false), sheetMs());
     } else {
         drag.y = 0;
     }
@@ -393,7 +394,7 @@ const tagLabel = (id: number) => name("tags", id);
         <div class="controls">
             <!-- text: string in artist, title or diff -->
             <div class="search" :class="{ active: searchActive }">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" />
                     <path d="M20 20l-4-4" />
                 </svg>
@@ -412,7 +413,7 @@ const tagLabel = (id: number) => name("tags", id);
                     aria-label="Clear search"
                     @click="clearSearch"
                 >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M6 6l12 12M18 6L6 18" />
                     </svg>
                 </button>
@@ -421,16 +422,16 @@ const tagLabel = (id: number) => name("tags", id);
             <!-- tier -->
             <div class="group tier" role="radiogroup" aria-label="Tier">
                 <span
-                    class="group-label tip-anchor"
+                    class="group-label eyebrow tip-anchor"
                     aria-hidden="true"
                     v-bind="tip('tiers')"
                     >Tier</span
                 >
-                <div class="segment">
+                <div class="segment segmented">
                     <label
                         v-for="{ tier, style } in TIER_BUTTONS"
                         :key="tier"
-                        class="chip"
+                        class="chip pill"
                         :style="style"
                     >
                         <input
@@ -447,7 +448,7 @@ const tagLabel = (id: number) => name("tags", id);
             <!-- mods -->
             <div class="group mods" role="group" aria-label="Mods">
                 <span
-                    class="group-label tip-anchor"
+                    class="group-label eyebrow tip-anchor"
                     aria-hidden="true"
                     v-bind="tip('mods')"
                     >Mods</span
@@ -457,7 +458,7 @@ const tagLabel = (id: number) => name("tags", id);
                         v-for="mod in MOD_BUTTONS"
                         :key="mod.id"
                         type="button"
-                        class="chip"
+                        class="chip pill"
                         :style="mod.style"
                         :aria-pressed="state.mod.includes(mod.id)"
                         @click="toggleMod(mod.id)"
@@ -469,7 +470,7 @@ const tagLabel = (id: number) => name("tags", id);
 
             <button
                 type="button"
-                class="ranges-toggle sheet-open"
+                class="ranges-toggle sheet-open pill-btn"
                 aria-controls="sheet"
                 :aria-expanded="openMobileSheet"
                 :aria-label="
@@ -532,17 +533,21 @@ const tagLabel = (id: number) => name("tags", id);
                     </h2>
                     <button
                         type="button"
-                        class="sheet-close"
+                        class="sheet-close icon-btn"
                         aria-label="Close filters"
                         @click="openMobileSheet = false"
                     >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
                             <path d="M6 6l12 12M18 6L6 18" />
                         </svg>
                     </button>
                 </div>
                 <div class="sheet-applied">
-                    <span class="applied-label">In effect</span>
+                    <span class="applied-label eyebrow">In effect</span>
                     <span
                         v-for="a in appliedFromBar"
                         :key="a.label"
@@ -554,7 +559,7 @@ const tagLabel = (id: number) => name("tags", id);
 
                 <!-- multiselects -->
                 <section class="sheet-section">
-                    <h3 class="sheet-title">
+                    <h3 class="sheet-title eyebrow">
                         Categories
                         <span v-if="categoryActiveCount" class="sheet-count">
                             {{ categoryActiveCount }} active
@@ -602,7 +607,7 @@ const tagLabel = (id: number) => name("tags", id);
                         <div class="actions">
                             <button
                                 type="button"
-                                class="ranges-toggle"
+                                class="ranges-toggle pill-btn"
                                 aria-controls="ranges"
                                 :aria-expanded="openRanges"
                                 :aria-label="
@@ -630,7 +635,7 @@ const tagLabel = (id: number) => name("tags", id);
 
                 <!-- flags -->
                 <section class="sheet-section">
-                    <h3 class="sheet-title">
+                    <h3 class="sheet-title eyebrow">
                         <span class="tip-anchor" v-bind="tip(badgesTip)"
                             >Badges</span
                         >
@@ -661,7 +666,7 @@ const tagLabel = (id: number) => name("tags", id);
                                 v-for="flag in FLAG_BUTTONS"
                                 :key="flag.bit"
                                 type="button"
-                                class="chip chip-sm"
+                                class="chip chip-sm pill"
                                 :style="flag.style"
                                 v-bind="tipHold(flag.key)"
                                 :aria-pressed="(state.flags & flag.bit) !== 0"
@@ -678,7 +683,7 @@ const tagLabel = (id: number) => name("tags", id);
                             aria-hidden="true"
                             @click="scrollFlags(-1)"
                         >
-                            <svg viewBox="0 0 24 24">
+                            <svg class="icon" viewBox="0 0 24 24">
                                 <path d="M15 6l-6 6 6 6" />
                             </svg>
                         </button>
@@ -689,7 +694,7 @@ const tagLabel = (id: number) => name("tags", id);
                             aria-hidden="true"
                             @click="scrollFlags(1)"
                         >
-                            <svg viewBox="0 0 24 24">
+                            <svg class="icon" viewBox="0 0 24 24">
                                 <path d="M9 6l6 6-6 6" />
                             </svg>
                         </button>
@@ -698,7 +703,7 @@ const tagLabel = (id: number) => name("tags", id);
 
                 <!-- ranges -->
                 <section class="sheet-section">
-                    <h3 class="sheet-title">
+                    <h3 class="sheet-title eyebrow">
                         Ranges
                         <span v-if="activeRangeCount" class="sheet-count">
                             {{ activeRangeCount }} active
@@ -747,7 +752,7 @@ const tagLabel = (id: number) => name("tags", id);
             <!-- flags -->
             <div class="group flags" role="group" aria-label="Badges">
                 <span
-                    class="group-label tip-anchor"
+                    class="group-label eyebrow tip-anchor"
                     aria-hidden="true"
                     v-bind="tip(badgesTip)"
                     >Badges</span
@@ -756,7 +761,7 @@ const tagLabel = (id: number) => name("tags", id);
                     v-for="flag in FLAG_BUTTONS"
                     :key="flag.bit"
                     type="button"
-                    class="chip chip-sm"
+                    class="chip chip-sm pill"
                     :style="flag.style"
                     v-bind="tipHold(flag.key)"
                     :aria-pressed="(state.flags & flag.bit) !== 0"
@@ -781,20 +786,11 @@ const tagLabel = (id: number) => name("tags", id);
 
 <style scoped>
 .filters {
-    --line: var(--color-border);
-    --field: color-mix(in srgb, var(--color-surface), var(--color-bg));
     --footer-bg: var(--field);
-    --control-h: 2.25rem;
-    --segment-pad: 3px;
-    --segment-border: 1px;
-
-    --chip-h: calc(
-        var(--control-h) - 2 * (var(--segment-pad) + var(--segment-border))
-    );
     --chip-sm-h: 1.5rem;
 
     --chip-w: calc(var(--chip-h) * 1.4);
-    --chip-gap: 0.375rem;
+    --chip-gap: var(--segment-gap);
     --track-inset: calc(var(--segment-pad) + var(--segment-border));
     --track-min: calc(
         4 * var(--chip-w) + 3 * var(--chip-gap) + 2 * var(--track-inset)
@@ -805,9 +801,11 @@ const tagLabel = (id: number) => name("tags", id);
     display: flex;
     flex-direction: column;
     background: var(--color-surface);
-    border: 1px solid var(--line);
-    border-radius: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
     color: var(--color-text);
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* controls: search, tier, mods, selects, ranges */
@@ -837,7 +835,7 @@ const tagLabel = (id: number) => name("tags", id);
     grid-auto-flow: column;
     gap: 1.125rem 1.75rem;
     padding: 0.7rem 0.25rem 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border);
 }
 .ranges.collapsed {
     display: none;
@@ -852,9 +850,6 @@ const tagLabel = (id: number) => name("tags", id);
     flex-wrap: wrap;
 }
 .flags .group-label {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
     padding-right: 0.5rem;
 }
 
@@ -867,24 +862,10 @@ const tagLabel = (id: number) => name("tags", id);
     padding: 0 0.75rem;
     color: var(--gray);
     background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-field);
 }
 
-.search svg,
-.sheet-close svg,
-.flags-edge svg {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-.search svg {
-    flex: none;
-}
 .search input {
     flex: 1;
     min-width: 0;
@@ -893,6 +874,12 @@ const tagLabel = (id: number) => name("tags", id);
     background: none;
     border: 0;
     outline: 0;
+}
+
+.filters :deep(input:not([type="radio"], [type="checkbox"], [type="range"])),
+.filters :deep(textarea) {
+    user-select: text;
+    -webkit-user-select: text;
 }
 .search input::placeholder {
     color: var(--gray);
@@ -910,6 +897,7 @@ const tagLabel = (id: number) => name("tags", id);
 }
 
 .search-clear {
+    --icon: 0.75rem;
     position: relative;
     flex: none;
     display: grid;
@@ -928,27 +916,15 @@ const tagLabel = (id: number) => name("tags", id);
     position: absolute;
     inset: -0.375rem;
 }
-.search-clear svg {
-    width: 0.75rem;
-    height: 0.75rem;
-}
 .search-clear:hover {
     color: var(--color-text);
-    background: color-mix(in srgb, var(--color-text) 12%, transparent);
+    background: var(--hover-tint);
 }
 
 .group {
     display: flex;
     align-items: center;
     gap: 5px;
-}
-.group-label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--gray);
 }
 
 .segment,
@@ -960,13 +936,6 @@ const tagLabel = (id: number) => name("tags", id);
     gap: var(--chip-gap);
 }
 
-.segment {
-    padding: var(--segment-pad);
-    background: var(--field);
-    border: var(--segment-border) solid var(--line);
-    border-radius: 999px;
-}
-
 .chips {
     padding-inline: var(--track-inset);
 }
@@ -975,33 +944,14 @@ const tagLabel = (id: number) => name("tags", id);
     min-width: 0;
 }
 
-.chip {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: var(--chip-h);
-    padding: 0 1rem;
-    font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--color-text);
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    cursor: pointer;
-    transition:
-        color var(--duration) ease,
-        border-color var(--duration) ease,
-        background-color var(--duration) ease,
-        box-shadow var(--duration) ease,
-        filter var(--duration) ease;
+.chips,
+.flags {
+    --pill-idle-bg: var(--field);
+    --pill-idle-border: var(--color-border);
 }
 
 .segment .chip {
     padding: 0 0.75rem;
-    border-color: transparent;
 }
 .chip input {
     position: absolute;
@@ -1010,24 +960,10 @@ const tagLabel = (id: number) => name("tags", id);
     opacity: 0;
     cursor: pointer;
 }
-.chip:hover {
-    filter: brightness(1.1);
-}
 
-.chip:has(input:focus-visible),
-.ranges-toggle:focus-visible,
-.sheet-close:focus-visible,
-.sheet-done:focus-visible {
+.chip:has(input:focus-visible) {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-}
-.chip[aria-pressed="true"],
-.chip:has(input:checked) {
-    color: var(--pill-fg);
-    background: var(--pill-bg);
-    border-color: transparent;
-    box-shadow: 0 0 0 2px var(--pill-fg);
-    background-origin: border-box;
 }
 
 /* flags */
@@ -1047,8 +983,9 @@ const tagLabel = (id: number) => name("tags", id);
     gap: var(--space-sm);
     padding: 0.625rem var(--space-md);
     background: var(--footer-bg);
-    border-top: 1px solid var(--line);
-    border-radius: 0 0 calc(1rem - 1px) calc(1rem - 1px);
+    border-top: 1px solid var(--color-border);
+    border-radius: 0 0 calc(var(--radius-card) - 1px)
+        calc(var(--radius-card) - 1px);
 }
 
 .result-count {
@@ -1066,24 +1003,6 @@ const tagLabel = (id: number) => name("tags", id);
     justify-content: end;
     gap: 0.5rem;
 }
-.ranges-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: var(--control-h);
-    padding: 0 0.875rem;
-    font: inherit;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--color-text);
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    cursor: pointer;
-}
-.ranges-toggle[aria-expanded="true"] {
-    border-color: var(--color-accent);
-}
 
 .ranges-badge,
 .sheet-count,
@@ -1092,9 +1011,9 @@ const tagLabel = (id: number) => name("tags", id);
     font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1.25rem;
-    color: var(--color-bg);
+    color: var(--color-accent-fg);
     background: var(--color-accent);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 }
 .ranges-badge {
     flex: none;
@@ -1130,7 +1049,6 @@ const tagLabel = (id: number) => name("tags", id);
 
 @media (pointer: coarse) {
     .filters {
-        --control-h: 2.75rem;
         --chip-sm-h: 2rem;
     }
     .reset {
@@ -1290,9 +1208,9 @@ const tagLabel = (id: number) => name("tags", id);
         display: block;
         position: fixed;
         inset: 0;
-        z-index: 97;
-        background: rgb(0 0 0 / 0.6);
-        transition: opacity v-bind(SHEET_DURATION) ease;
+        z-index: var(--z-scrim);
+        background: var(--scrim);
+        transition: opacity var(--duration-sheet) ease;
     }
     .sheet {
         display: none;
@@ -1303,7 +1221,7 @@ const tagLabel = (id: number) => name("tags", id);
         --reveal-bottom: 6.5rem;
         position: fixed;
         inset: max(2.5rem, env(safe-area-inset-top)) 0 0;
-        z-index: 98;
+        z-index: var(--z-sheet);
         display: flex;
         flex-direction: column;
         overflow-y: auto;
@@ -1311,12 +1229,12 @@ const tagLabel = (id: number) => name("tags", id);
         scroll-padding-block: var(--reveal-top) var(--reveal-bottom);
         color: var(--color-text);
         background: var(--color-surface);
-        border: 1px solid var(--line);
+        border: 1px solid var(--border-strong);
         border-bottom: 0;
-        border-radius: 1.25rem 1.25rem 0 0;
-        box-shadow: 0 -0.75rem 2.5rem rgb(0 0 0 / 0.45);
+        border-radius: var(--radius-layer) var(--radius-layer) 0 0;
+        box-shadow: var(--shadow-sheet);
         transform: translateY(var(--drag, 0px));
-        transition: transform v-bind(SHEET_DURATION) ease;
+        transition: transform var(--duration-sheet) ease;
     }
 
     .sheet.dragging,
@@ -1340,7 +1258,7 @@ const tagLabel = (id: number) => name("tags", id);
         padding-top: 1.25rem;
         padding-bottom: 0.75rem;
         background: var(--color-surface);
-        border-bottom: 1px solid var(--line);
+        border-bottom: 1px solid var(--color-border);
         touch-action: none;
     }
     .sheet-grab {
@@ -1349,25 +1267,17 @@ const tagLabel = (id: number) => name("tags", id);
         left: 50%;
         width: 2.25rem;
         height: 4px;
-        background: color-mix(in srgb, var(--color-text) 25%, var(--line));
+        background: color-mix(
+            in srgb,
+            var(--color-text) 25%,
+            var(--color-border)
+        );
         border-radius: 2px;
         transform: translateX(-50%);
     }
     .sheet-close {
-        display: grid;
-        place-items: center;
-        flex: none;
-        width: 2rem;
-        height: 2rem;
-        padding: 0;
-        color: var(--gray);
-        background: var(--field);
-        border: 1px solid var(--line);
-        border-radius: 50%;
-        cursor: pointer;
-    }
-    .sheet-close:hover {
-        color: var(--color-text);
+        --size: 2rem;
+        --btn-color: var(--gray);
     }
     .sheet-head h2 {
         display: flex;
@@ -1387,11 +1297,6 @@ const tagLabel = (id: number) => name("tags", id);
         color: var(--gray);
     }
     .applied-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--gray);
         margin-left: 0.25rem;
     }
 
@@ -1405,7 +1310,7 @@ const tagLabel = (id: number) => name("tags", id);
         flex-direction: column;
         gap: 0.75rem;
         padding: 1.25rem var(--pad);
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--color-border);
     }
 
     .sheet-title {
@@ -1413,11 +1318,6 @@ const tagLabel = (id: number) => name("tags", id);
         align-items: baseline;
         justify-content: space-between;
         margin: 0 0.25rem;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--gray);
     }
 
     .sheet-count {
@@ -1482,7 +1382,7 @@ const tagLabel = (id: number) => name("tags", id);
         border: 0;
         pointer-events: none;
         opacity: 0;
-        transition: opacity 0.2s ease;
+        transition: opacity var(--duration) ease;
     }
     .flags-edge.start {
         left: 0;
@@ -1517,7 +1417,6 @@ const tagLabel = (id: number) => name("tags", id);
     @media (hover: hover) and (pointer: fine) {
         .sheet-flags {
             cursor: grab;
-            user-select: none;
         }
         .sheet-flags:active {
             cursor: grabbing;
@@ -1543,7 +1442,7 @@ const tagLabel = (id: number) => name("tags", id);
         background: color-mix(in srgb, var(--footer-bg) 94%, transparent);
         -webkit-backdrop-filter: blur(0.75rem);
         backdrop-filter: blur(0.75rem);
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--color-border);
     }
     .sheet-foot .reset {
         flex: none;
@@ -1555,12 +1454,12 @@ const tagLabel = (id: number) => name("tags", id);
         font: inherit;
         font-size: 0.9375rem;
         font-weight: 700;
-        color: var(--color-bg);
+        color: var(--color-accent-fg);
         background: var(--color-accent);
         border: 0;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
         cursor: pointer;
-        transition: transform 0.1s ease;
+        transition: transform var(--duration-fast) ease;
     }
     .sheet-done:active {
         transform: scale(0.98);
@@ -1570,7 +1469,7 @@ const tagLabel = (id: number) => name("tags", id);
         font-weight: 600;
         color: var(--gray);
         background: var(--color-surface);
-        box-shadow: inset 0 0 0 1px var(--line);
+        box-shadow: inset 0 0 0 1px var(--color-border);
     }
 
     .sheet-head::after,
@@ -1581,7 +1480,7 @@ const tagLabel = (id: number) => name("tags", id);
         right: 0;
         pointer-events: none;
         opacity: 0;
-        transition: opacity 0.2s ease;
+        transition: opacity var(--duration) ease;
     }
     .sheet-head::after {
         top: calc(100% + 1px);
@@ -1608,18 +1507,6 @@ const tagLabel = (id: number) => name("tags", id);
     .sheet.can-up .sheet-head::after,
     .sheet.can-down .sheet-foot::before {
         opacity: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .chip,
-    .sheet.open,
-    .sheet-scrim,
-    .sheet-head::after,
-    .sheet-foot::before,
-    .sheet-done,
-    .flags-edge {
-        transition: none;
     }
 }
 </style>

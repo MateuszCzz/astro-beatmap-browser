@@ -292,6 +292,8 @@ onBeforeUnmount(() => {
     white-space: pre-line;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .tip.touch {

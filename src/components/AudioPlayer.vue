@@ -16,8 +16,15 @@ const { audio, isOpen, hasError, close, release } = useAudio();
             <span v-if="hasError" class="player-error" role="status">
                 Preview unavailable
             </span>
-            <button type="button" aria-label="Close player" @click="close">
-                ✕
+            <button
+                type="button"
+                class="icon-btn"
+                aria-label="Close player"
+                @click="close"
+            >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
             </button>
         </div>
     </Transition>
@@ -32,13 +39,16 @@ const { audio, isOpen, hasError, close, release } = useAudio();
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     width: min(24rem, calc(100vw - 1.5rem));
-    padding: 0.4rem 0.6rem;
-    color: var(--text);
-    background: var(--surface);
-    border: 2px solid var(--line);
-    border-radius: 0.75rem;
+    padding: 0.25rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-field);
+}
+.player .icon-btn {
+    --size: 2rem;
 }
 .player audio {
     flex: 1;
@@ -49,16 +59,13 @@ const { audio, isOpen, hasError, close, release } = useAudio();
     flex: 1;
     text-align: center;
 }
-.player button {
-    flex-shrink: 0;
-}
 
-/* enter / leave  fade*/
+/* enter / leave fade*/
 .player-enter-active,
 .player-leave-active {
     transition:
-        opacity 0.25s ease,
-        translate 0.25s ease;
+        opacity var(--duration-sheet) ease,
+        translate var(--duration-sheet) ease;
 }
 .player-enter-from,
 .player-leave-to {
@@ -72,13 +79,6 @@ const { audio, isOpen, hasError, close, release } = useAudio();
         width: calc((100vw - 1.5rem) / var(--scale));
         scale: var(--scale);
         transform-origin: left bottom;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .player-enter-active,
-    .player-leave-active {
-        transition: none;
     }
 }
 </style>

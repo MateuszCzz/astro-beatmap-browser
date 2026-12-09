@@ -90,7 +90,7 @@ const hiddenTagsTip = computed(() => {
                 :key="p.key"
                 v-bind="tip(p.key)"
                 :style="[p.style, { '--len': p.label.length }]"
-                class="pill"
+                class="row-pill"
                 >{{ p.label }}</span
             >
         </div>
@@ -146,12 +146,18 @@ const hiddenTagsTip = computed(() => {
                     >
                         <svg
                             v-if="copied"
+                            class="icon"
                             viewBox="0 0 24 24"
                             aria-hidden="true"
                         >
                             <path d="M5 12.5l4.5 4.5L19 7" />
                         </svg>
-                        <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+                        <svg
+                            v-else
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
                             <rect x="9" y="9" width="11" height="11" rx="2" />
                             <path d="M5 15V6a2 2 0 0 1 2-2h9" />
                         </svg>
@@ -163,7 +169,11 @@ const hiddenTagsTip = computed(() => {
                         rel="noopener"
                         aria-label="Open in game"
                     >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
                             <path d="M14 4h6v6" />
                             <path d="M20 4l-9 9" />
                             <path
@@ -209,7 +219,7 @@ const hiddenTagsTip = computed(() => {
                     <!-- stats grid -->
                     <div class="stats">
                         <div class="stat" v-bind="tip('sr')">
-                            <small>SR</small>
+                            <small class="eyebrow">SR</small>
                             <span
                                 class="sr-pill"
                                 :style="{
@@ -222,39 +232,48 @@ const hiddenTagsTip = computed(() => {
                         </div>
                         <!-- row 1 -->
                         <div class="stat" v-bind="tip('length')">
-                            <small>LENGTH</small>
+                            <small class="eyebrow">LENGTH</small>
                             <b>{{ lengthFormat(row.length) }}</b>
                         </div>
                         <div class="stat" v-bind="tip('bpm')">
-                            <small>BPM</small> <b>{{ row.bpm }}</b>
+                            <small class="eyebrow">BPM</small>
+                            <b>{{ row.bpm }}</b>
                         </div>
                         <div class="stat" data-fold v-bind="tip('top25')">
-                            <small>TOP25<span class="sfx"> RATE</span></small
+                            <small class="eyebrow"
+                                >TOP25<span class="sfx"> RATE</span></small
                             ><b>{{ ratioFormat(row.profile_top_25_ratio) }}</b>
                         </div>
 
                         <!-- row 2 -->
                         <div class="stat" v-bind="tip('cs')">
-                            <small>CS</small> <b>{{ decimalFormat(row.cs) }}</b>
+                            <small class="eyebrow">CS</small>
+                            <b>{{ decimalFormat(row.cs) }}</b>
                         </div>
                         <div class="stat" v-bind="tip('ar')">
-                            <small>AR</small> <b>{{ decimalFormat(row.ar) }}</b>
+                            <small class="eyebrow">AR</small>
+                            <b>{{ decimalFormat(row.ar) }}</b>
                         </div>
                         <div class="stat" v-bind="tip('od')">
-                            <small>OD</small> <b>{{ decimalFormat(row.od) }}</b>
+                            <small class="eyebrow">OD</small>
+                            <b>{{ decimalFormat(row.od) }}</b>
                         </div>
                         <div class="stat" data-fold v-bind="tip('hd')">
-                            <small>HD<span class="sfx"> USAGE</span></small>
+                            <small class="eyebrow"
+                                >HD<span class="sfx"> USAGE</span></small
+                            >
                             <b>{{ ratioFormat(row.hidden_ratio) }}</b>
                         </div>
                     </div>
 
                     <div class="aim_speed_split">
                         <div class="stat spacing" v-bind="tip('aimbias')">
-                            <small>SPACING</small><b>{{ aim.spacing }}%</b>
+                            <small class="eyebrow">SPACING</small
+                            ><b>{{ aim.spacing }}%</b>
                         </div>
                         <div class="stat density" v-bind="tip('aimbias')">
-                            <small>DENSITY</small><b>{{ aim.density }}%</b>
+                            <small class="eyebrow">DENSITY</small
+                            ><b>{{ aim.density }}%</b>
                         </div>
                     </div>
 
@@ -278,14 +297,14 @@ const hiddenTagsTip = computed(() => {
                     <div class="payoff" :style="scoreVars(row.score)">
                         <div class="gains">
                             <div class="stat gain" v-bind="tip('avg')">
-                                <small>NET GAIN</small>
+                                <small class="eyebrow">NET GAIN</small>
                                 <b
                                     >+{{ bigIntFormat(row.median_pp_gain)
                                     }}<span> pp</span></b
                                 >
                             </div>
                             <div class="stat peak" v-bind="tip('max')">
-                                <small>MAX PP</small>
+                                <small class="eyebrow">MAX PP</small>
                                 <b
                                     >{{ bigIntFormat(row.max_pp)
                                     }}<span> pp</span></b
@@ -293,7 +312,7 @@ const hiddenTagsTip = computed(() => {
                             </div>
                         </div>
                         <div class="score" v-bind="tip('score')">
-                            <small>SCORE</small>
+                            <small class="eyebrow">SCORE</small>
                             <span>{{ bigIntFormat(row.score) }}</span>
                         </div>
                     </div>
@@ -338,7 +357,6 @@ const hiddenTagsTip = computed(() => {
 <style scoped>
 /* whole row wrap */
 .map-row {
-    --line: var(--color-border);
     position: relative;
     isolation: isolate;
     line-height: 1.25;
@@ -355,7 +373,7 @@ const hiddenTagsTip = computed(() => {
     display: flex;
     flex-wrap: wrap;
     background: var(--color-surface);
-    border: 1px solid var(--line);
+    border: 1px solid var(--color-border);
     border-radius: 18px;
 }
 
@@ -368,6 +386,19 @@ a {
     cursor: help;
 }
 
+.pills,
+.cover,
+.actions,
+.cover-btn,
+.rings,
+.bar,
+.stat small,
+.score small,
+.sfx {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 /* cover */
 .cover {
     position: relative;
@@ -377,7 +408,7 @@ a {
     align-items: center;
     justify-content: center;
     background: color-mix(in srgb, var(--color-surface) 95%, var(--color-text));
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--color-border);
     border-radius: 17px 0 0 17px;
 }
 .cover img {
@@ -406,9 +437,9 @@ a {
     display: flex;
     gap: 8px;
 }
-.pill {
+.row-pill {
     padding: 5px 9px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--pill-bg);
     color: var(--pill-fg);
     box-shadow: 0 0 0 2px var(--pill-fg);
@@ -419,7 +450,7 @@ a {
 }
 
 @supports not (text-box: trim-both cap alphabetic) {
-    .pill {
+    .row-pill {
         padding: 2px 9px 4px;
     }
 }
@@ -435,8 +466,8 @@ a {
     color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     transition:
-        color 0.15s,
-        transform 0.15s;
+        color var(--duration),
+        transform var(--duration);
 }
 .play {
     position: relative;
@@ -456,6 +487,7 @@ a {
     margin-left: 3px;
 }
 .actions {
+    --icon: 20px;
     position: absolute;
     left: 0;
     right: 0;
@@ -468,15 +500,6 @@ a {
     width: 34px;
     height: 34px;
     border-radius: 8px;
-}
-.actions svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 /* row top bar */
@@ -557,7 +580,7 @@ a {
     align-self: stretch;
     margin: 10px 0;
     padding-left: 22px;
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--color-border);
 }
 
 /* stats rings */
@@ -569,6 +592,12 @@ a {
     align-items: start;
     gap: 9px 0;
 }
+
+.stat,
+.score {
+    --eyebrow-size: 11px;
+    --eyebrow-weight: 500;
+}
 .stat {
     display: flex;
     flex-direction: column;
@@ -579,10 +608,6 @@ a {
 }
 .stat small {
     margin-bottom: 3px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    color: var(--gray);
 }
 .stat b {
     font-size: 15px;
@@ -592,7 +617,7 @@ a {
 .sr-pill {
     margin: -2px 0 -2px -9px;
     padding: 5px 9px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--sr-bg);
     color: var(--sr-fg);
     font-size: 15px;
@@ -637,11 +662,7 @@ a {
 }
 .score small {
     margin-bottom: 3px;
-    font-size: 11px;
-    font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0.08em;
-    color: var(--gray);
     text-shadow: none;
 }
 .score span {
@@ -649,14 +670,14 @@ a {
 }
 
 .foot {
-    --bar-bg: color-mix(in srgb, var(--color-surface), var(--color-bg));
+    --bar-bg: var(--field);
     flex: none;
     height: 38px;
     display: flex;
     align-items: center;
     padding: 0 24px 0 16px;
     background: var(--bar-bg);
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border);
     border-radius: 0 0 17px 0;
     font-size: 13px;
     font-weight: 600;
@@ -679,14 +700,14 @@ a {
     align-items: center;
     gap: 6px;
     padding: 0 16px;
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--color-border);
     overflow: hidden;
 }
 .tags span {
     flex: none;
     padding: 1px 8px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
     font-size: 12px;
     font-weight: 500;
     color: var(--color-text);
@@ -704,7 +725,7 @@ a {
     display: flex;
     align-items: center;
     gap: 16px;
-    border-left-color: color-mix(in srgb, var(--sc) 40%, var(--line));
+    border-left-color: color-mix(in srgb, var(--sc) 40%, var(--color-border));
 }
 .gains {
     flex: none;
@@ -857,7 +878,7 @@ a {
         gap: 6px;
         width: 100%;
     }
-    .pill {
+    .row-pill {
         flex: 0 1 auto;
         flex-shrink: clamp(0, calc(var(--len, 3) - 2), 1);
         min-width: 0;
@@ -866,7 +887,7 @@ a {
         text-overflow: "..";
     }
     @supports not (text-box: trim-both cap alphabetic) {
-        .pill {
+        .row-pill {
             padding: 1px 9px 3px;
         }
     }
@@ -892,6 +913,7 @@ a {
     }
 
     .actions {
+        --icon: 18px;
         top: 0;
         right: 2px;
         bottom: auto;
@@ -902,10 +924,6 @@ a {
         width: 44px;
         height: 44px;
         color: #fff;
-    }
-    .actions svg {
-        width: 18px;
-        height: 18px;
     }
 
     /* body grid */
@@ -1001,7 +1019,7 @@ a {
         margin: 12px 0 0;
         padding: 12px 0 0;
         border: 0;
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--color-border);
     }
     .stats {
         width: 80%;
@@ -1015,8 +1033,8 @@ a {
         flex-direction: column;
         justify-content: space-between;
     }
-    .stat small {
-        font-size: 10px;
+    .stat {
+        --eyebrow-size: 10px;
     }
     .stat b {
         font-size: 14px;
@@ -1032,20 +1050,12 @@ a {
         margin: 14px -14px -14px;
         padding: 10px 14px;
         background: var(--bar-bg);
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--color-border);
         border-left: 0;
         border-radius: 0 0 17px 17px;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .cover img,
-    .actions,
-    .cover-btn {
-        transition: none;
-    }
-}
-/* pointer behavior, not mobile */
 @media (hover: hover) {
     a:hover {
         text-decoration: underline;
@@ -1055,9 +1065,11 @@ a {
     }
     .cover img {
         filter: brightness(0.82);
+        transition: filter var(--duration);
     }
     .actions {
         opacity: 0;
+        transition: opacity var(--duration);
     }
     .map-row:hover .cover img,
     .map-row:has(:focus-visible) .cover img {
@@ -1066,15 +1078,6 @@ a {
     .map-row:hover .actions,
     .map-row:has(:focus-visible) .actions {
         opacity: 1;
-    }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .cover img {
-        transition: filter 0.15s;
-    }
-    .actions {
-        transition: opacity 0.15s;
     }
 }
 </style>

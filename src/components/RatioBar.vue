@@ -27,7 +27,7 @@ const bar = computed(() => {
         :data-lead="bar.lead"
         :style="{ '--lead-mix': bar.mix + '%' }"
     >
-        <span class="bar-title">pp breakdown</span>
+        <span class="bar-title eyebrow">pp breakdown</span>
         <span class="bar-label" :class="{ 'is-lead': bar.lead === 'spacing' }">
             Spacing
         </span>
@@ -97,13 +97,10 @@ const bar = computed(() => {
 }
 
 .bar-title {
-    text-transform: uppercase;
+    --eyebrow-size: 11px;
+    --eyebrow-weight: 500;
     flex: none;
     margin-inline-end: 0.8em;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    color: var(--gray);
 }
 
 .bar-label {
@@ -132,7 +129,7 @@ const bar = computed(() => {
     gap: var(--ring);
     width: 100%;
     height: var(--line-h);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     overflow: hidden;
     background: var(--void);
 }
@@ -157,7 +154,7 @@ const bar = computed(() => {
     translate: -50% -50%;
     width: var(--pill-w);
     height: var(--pill-h);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--lead);
     box-shadow: 0 0 0 var(--ring) var(--void);
     font-weight: 700;

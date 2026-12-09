@@ -219,7 +219,9 @@ onBeforeUnmount(() => {
             >
                 <span class="value">
                     <template v-if="!selected.length">
-                        <span v-if="label" class="label">{{ label }}</span>
+                        <span v-if="label" class="label eyebrow">{{
+                            label
+                        }}</span>
                         <span class="placeholder">Any</span>
                     </template>
                     <template v-else>
@@ -241,7 +243,7 @@ onBeforeUnmount(() => {
                         >
                     </template>
                 </span>
-                <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 9l6 6 6-6" />
                 </svg>
             </button>
@@ -253,7 +255,7 @@ onBeforeUnmount(() => {
                 :aria-label="`Clear ${label || 'selection'}`"
                 @click="clear"
             >
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
             </button>
@@ -301,7 +303,7 @@ onBeforeUnmount(() => {
                     <span class="mark" aria-hidden="true">
                         <svg
                             v-if="chosen.has(o.id)"
-                            class="ic"
+                            class="icon"
                             viewBox="0 0 24 24"
                         >
                             <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -339,7 +341,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ms {
-    --_line: var(--line, var(--color-border));
     --chev: 0.875rem;
     --clear: 1.25rem;
     position: relative;
@@ -350,13 +351,10 @@ onBeforeUnmount(() => {
     container-type: inline-size;
     position: relative;
     display: flex;
-    height: var(--control-h, 2.25rem);
-    background: var(
-        --field,
-        color-mix(in srgb, var(--color-surface), var(--color-bg))
-    );
-    border: 1px solid var(--_line);
-    border-radius: 0.625rem;
+    height: var(--control-h);
+    background: var(--field);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-field);
 }
 .ms.has .control,
 .ms.open .control {
@@ -385,12 +383,9 @@ onBeforeUnmount(() => {
     outline: none;
 }
 .label {
+    --eyebrow-size: 0.8125rem;
+    --eyebrow-weight: 500;
     margin-right: 0.5rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--gray);
 }
 .value {
     display: flex;
@@ -424,8 +419,8 @@ onBeforeUnmount(() => {
     font-size: 0.75rem;
     font-weight: 600;
     background: var(--color-surface);
-    border: 1px solid var(--_line);
-    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
 }
 .more {
     flex: none;
@@ -433,9 +428,9 @@ onBeforeUnmount(() => {
     font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1.25rem;
-    color: var(--color-bg);
+    color: var(--color-accent-fg);
     background: var(--color-accent);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 }
 
 /* fold chips per width */
@@ -463,17 +458,8 @@ onBeforeUnmount(() => {
     }
 }
 
-.ic {
-    flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
 .chev {
-    width: var(--chev);
-    height: var(--chev);
+    --icon: var(--chev);
     color: var(--gray);
 }
 .ms.open .chev {
@@ -481,6 +467,7 @@ onBeforeUnmount(() => {
 }
 
 .clear {
+    --icon: 0.75rem;
     position: absolute;
     top: 50%;
     right: calc(0.75rem + var(--chev) + 0.25rem);
@@ -502,13 +489,9 @@ onBeforeUnmount(() => {
     position: absolute;
     inset: -0.375rem;
 }
-.clear .ic {
-    width: 0.75rem;
-    height: 0.75rem;
-}
 .clear:hover {
     color: var(--color-text);
-    background: color-mix(in srgb, var(--color-text) 12%, transparent);
+    background: var(--hover-tint);
 }
 
 .panel {
@@ -520,7 +503,7 @@ onBeforeUnmount(() => {
     max-width: min(24rem, 90vw);
     padding: 0.25rem;
     background: var(--color-surface);
-    border: 1px solid var(--_line);
+    border: 1px solid var(--color-border);
     border-radius: 0.75rem;
     box-shadow:
         0 12px 32px rgb(0 0 0 / 0.28),
@@ -534,7 +517,7 @@ onBeforeUnmount(() => {
     color: inherit;
     background: none;
     border: 0;
-    border-bottom: 1px solid var(--_line);
+    border-bottom: 1px solid var(--color-border);
     outline: none;
 }
 .q:focus {
@@ -572,7 +555,7 @@ onBeforeUnmount(() => {
     user-select: none;
 }
 .opt.active {
-    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    background: var(--hover-tint);
 }
 .opt.sel {
     font-weight: 600;
@@ -591,22 +574,22 @@ onBeforeUnmount(() => {
 }
 
 .mark {
+    --icon: 0.8rem;
     display: grid;
     place-items: center;
     flex: none;
     width: 1rem;
     height: 1rem;
     color: var(--color-accent);
-    border: 1px solid color-mix(in srgb, var(--color-text) 30%, var(--_line));
+    border: 1px solid
+        color-mix(in srgb, var(--color-text) 30%, var(--color-border));
     border-radius: 0.25rem;
 }
-.mark .ic {
-    width: 0.8rem;
-    height: 0.8rem;
+.mark .icon {
     stroke-width: 2.6;
 }
 .sel .mark {
-    color: var(--color-bg);
+    color: var(--color-accent-fg);
     background: var(--color-accent);
     border-color: var(--color-accent);
 }
@@ -614,7 +597,7 @@ onBeforeUnmount(() => {
 .footer {
     margin-top: 0.25rem;
     padding: 0.5rem 0.5rem 0.375rem;
-    border-top: 1px solid var(--_line);
+    border-top: 1px solid var(--color-border);
 }
 
 .empty {

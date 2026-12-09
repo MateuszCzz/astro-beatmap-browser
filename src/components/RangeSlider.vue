@@ -97,7 +97,7 @@ function thumbLabel(i: number) {
 <template>
     <div class="slider" :class="{ active }">
         <span
-            class="label"
+            class="label eyebrow"
             :class="{ 'tip-anchor': tipKey }"
             v-bind="tipKey ? tip(tipKey) : {}"
             >{{ label }}</span
@@ -132,7 +132,7 @@ function thumbLabel(i: number) {
 .slider {
     --thumb: 0.75rem;
     --track: 0.25rem;
-    --edge: var(--line, var(--color-border));
+    --edge: var(--color-border);
     --rail: color-mix(in srgb, var(--color-text) 12%, transparent);
     --kept: color-mix(in srgb, var(--color-text) 28%, transparent);
     --ring: color-mix(in srgb, var(--color-text) 40%, var(--edge));
@@ -148,16 +148,11 @@ function thumbLabel(i: number) {
 }
 
 .label {
+    --eyebrow-weight: 500;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis; /* Chromium/Safari */
     text-overflow: ".."; /* Firefox */
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--gray);
 }
 
 .value {
@@ -169,10 +164,7 @@ function thumbLabel(i: number) {
     text-align: center;
     white-space: nowrap;
     color: var(--gray);
-    background: var(
-        --field,
-        color-mix(in srgb, var(--color-surface), var(--color-bg))
-    );
+    background: var(--field);
     border: 1px solid var(--edge);
     border-radius: 0.5rem;
 }
@@ -193,7 +185,7 @@ function thumbLabel(i: number) {
     position: absolute;
     inset: calc((var(--thumb) - var(--track)) / 2) 0;
     background: var(--rail);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 }
 /* thumb centres travel from thumb/2 to width - thumb/2 */
 .fill {
@@ -203,7 +195,7 @@ function thumbLabel(i: number) {
     left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--a));
     width: calc((100% - var(--thumb)) * (var(--b) - var(--a)));
     background: var(--kept);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 }
 
 input {
