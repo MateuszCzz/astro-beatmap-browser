@@ -1,4 +1,4 @@
-const name = "Osu!Feniks";
+const name = "osu!Feniks";
 
 export const SiteConfig = {
     // Identity
@@ -8,7 +8,7 @@ export const SiteConfig = {
 
     // Navigation
     nav: [
-        { href: "/", label: "Home" },
+        { href: "/", label: "Beatmaps" },
         { href: "/faq", label: "FAQ" },
         // add extra links here
     ],
@@ -23,4 +23,6 @@ export const SiteConfig = {
     ogImage: "/og-default-v1.png",
     ogImageAlt: "osu!Feniks: farmable osu! beatmaps by skill bracket",
     twitterCard: "summary_large_image",
+    lastUpdated: 20261201,
+    feedbackUrl: "https://osu.ppy.sh/home/messages/users/7799195",
 } as const;

@@ -110,4 +110,9 @@ export const TIPS = {
     mods: "Mods\nOptional game modifiers that change how a map plays. NM means playing without any.",
     badges: "Badges\nExtra labels marking notable features of maps. Hover a badge for details.",
     badgesTouch: "Badges\nExtra labels marking notable features of maps. Press and hold a badge for details.",
+
+    // navbar
+    updated: "Data updated",
+    intro: "Introduction\nComing soon",
+    login: "Log in with osu!\nComing soon",
 } as const;

@@ -1,66 +1,442 @@
 ---
 import { SiteConfig as sc } from "../configs/SiteConfig";
+import { dateFormat } from "../domain/display.ts";
+import { tip } from "../domain/tooltip";
+
+const LOGO = { src: "/logo-lockup.svg", width: 239, height: 58 };
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 const isActive = (href: string) =>
     href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+
+const links = sc.nav.map((link) => ({ ...link, current: isActive(link.href) }));
 ---
 
-<header class="site-header">
-    <nav aria-label="Main">
-        <a class="brand" href="/">{sc.name}</a>
-        <ul>
-            {
-                sc.nav.map(({ href, label }) => (
+<header class="site-header" data-layout="wide">
+    <div class="bar">
+        <a class="brand" href="/">
+            <img
+                class="logo"
+                src={LOGO.src}
+                width={LOGO.width}
+                height={LOGO.height}
+                alt={sc.name}
+                draggable="false"
+            />
+        </a>
+
+        <nav class="pills" aria-label="Main">
+            <ul class="segmented">
+                {links.map(({ href, label, current }) => (
                     <li>
                         <a
+                            class="pill"
                             href={href}
-                            aria-current={isActive(href) ? "page" : undefined}
+                            aria-current={current ? "page" : undefined}
                         >
                             {label}
                         </a>
                     </li>
-                ))
-            }
-        </ul>
-    </nav>
+                ))}
+            </ul>
+        </nav>
+
+        <div class="menu" id="site-menu">
+            <nav class="menu-links" aria-label="Main">
+                <ul>
+                    {links.map(({ href, label, current }) => (
+                        <li>
+                            <a
+                                class="item"
+                                href={href}
+                                aria-current={current ? "page" : undefined}
+                            >
+                                {label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+            <hr class="sep sep-links" aria-hidden="true" />
+
+            <p class="updated" {...tip("updated", dateFormat(sc.lastUpdated))}>
+                <span class="updated-label eyebrow">Data updated</span>
+                <span data-date={sc.lastUpdated}>
+                    {dateFormat(sc.lastUpdated)}
+                </span>
+            </p>
+
+            <button class="item" type="button" data-intro {...tip("intro")}>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"></path>
+                </svg>
+                Intro
+            </button>
+
+            <a
+                class="item"
+                href={sc.feedbackUrl}
+                target="_blank"
+                rel="noopener"
+            >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"></path>
+                </svg>
+                Feedback
+            </a>
+
+            <hr class="sep sep-status" aria-hidden="true" />
+            <button
+                class="login login-menu pill-btn"
+                type="button"
+                disabled
+                {...tip("login")}
+            >
+                Log in with osu!
+            </button>
+        </div>
+
+        <button
+            class="login login-bar pill-btn"
+            type="button"
+            disabled
+            {...tip("login")}
+        >
+            Log in with osu!
+        </button>
+
+        <button
+            class="menu-toggle icon-btn"
+            type="button"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="site-menu"
+        >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="i-open" d="M4 7h16M4 12h16M4 17h16"></path>
+                <path class="i-close" d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
+        </button>
+    </div>
+
+    <div class="scrim" aria-hidden="true"></div>
 </header>
+
+<script is:inline>
+    (() => {
+        const header = document.querySelector(".site-header");
+        const bar = header.querySelector(".bar");
+        const pills = header.querySelector(".pills");
+        const toggle = header.querySelector(".menu-toggle");
+
+        const fits = () =>
+            bar.scrollWidth <= bar.clientWidth &&
+            pills.scrollWidth <= pills.clientWidth;
+
+        const fit = () => {
+            for (const layout of ["wide", "mid", "slim", "narrow"]) {
+                header.dataset.layout = layout;
+                if (layout === "narrow" || fits()) break;
+            }
+            if (header.dataset.layout === "wide") {
+                header.removeAttribute("data-open");
+                toggle.setAttribute("aria-expanded", "false");
+            }
+        };
+
+        fit();
+        let width = header.clientWidth;
+        new ResizeObserver(() => {
+            if (header.clientWidth === width) return;
+            width = header.clientWidth;
+            fit();
+        }).observe(header);
+        if (document.fonts) document.fonts.ready.then(fit);
+    })();
+</script>
+
+<script>
+    import { relativeDateFormat } from "../domain/display.ts";
+
+    document.querySelectorAll<HTMLElement>("[data-date]").forEach((el) => {
+        el.textContent = relativeDateFormat(Number(el.dataset.date));
+    });
+
+    const header = document.querySelector<HTMLElement>(".site-header")!;
+    const toggle = header.querySelector<HTMLButtonElement>(".menu-toggle")!;
+    const menu = header.querySelector<HTMLElement>(".menu")!;
+
+    const isOpen = () => header.hasAttribute("data-open");
+    const setOpen = (open: boolean) => {
+        header.toggleAttribute("data-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    toggle.addEventListener("click", () => setOpen(!isOpen()));
+
+    menu.addEventListener("click", (e) => {
+        if ((e.target as Element).closest(".item")) setOpen(false);
+    });
+    document.addEventListener("pointerdown", (e) => {
+        const target = e.target as Node;
+        if (isOpen() && !menu.contains(target) && !toggle.contains(target)) {
+            setOpen(false);
+        }
+    });
+    header.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isOpen()) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+
+    header.querySelector("[data-intro]")?.addEventListener("click", () => {
+        document.dispatchEvent(new CustomEvent("intro:open"));
+    });
+</script>
 
 <style>
     .site-header {
+        --pad-x: 0.75rem;
+        --pad-y: 0.25rem;
+
+        position: relative;
+        z-index: var(--z-header);
+        background: var(--color-bg);
         border-bottom: 1px solid var(--color-border);
+        user-select: none;
+        -webkit-user-select: none;
     }
-    nav {
-        max-width: var(--width-header);
-        margin-inline: auto;
-        padding: var(--space-sm) var(--space-lg);
+    @media (min-width: 1121px) {
+        .site-header {
+            position: sticky;
+            top: 0;
+        }
+    }
+
+    .bar {
+        position: relative;
         display: flex;
         align-items: center;
-        gap: var(--space-md);
-    }
-    ul {
-        display: flex;
-        gap: var(--space-lg);
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        padding-inline-start: var(--space-md);
-        border-inline-start: 1px solid var(--color-border);
-    }
-    a {
-        color: var(--color-text);
-        text-decoration: none;
-        transition: color var(--duration);
-    }
-    a:hover {
-        color: var(--color-accent);
-    }
-    a[aria-current="page"] {
-        font-weight: 600;
-        border-bottom: 2px solid var(--color-accent);
+        gap: 0.375rem;
+        max-width: var(--width-content);
+        margin-inline: auto;
+        padding: var(--pad-y) var(--pad-x);
     }
     .brand {
-        font-weight: 700;
+        flex: none;
+        display: block;
+        margin-inline-end: 0.625rem;
+        line-height: 0;
+        border-radius: var(--radius-md);
+    }
+    .logo {
+        display: block;
+        width: auto;
+        height: clamp(2.75rem, 2.2rem + 3vw, 3.625rem);
+    }
+
+    .pills {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar {
+        display: none;
+    }
+    .pills ul {
+        display: flex;
+        width: max-content;
+        margin: 0;
+        list-style: none;
+    }
+    .pills a {
+        --pill-idle-fg: var(--gray);
+    }
+
+    .menu-toggle {
+        --icon: 1.25rem;
+        margin-inline-start: auto;
+    }
+    .menu-toggle .i-close,
+    .menu-toggle[aria-expanded="true"] .i-open {
+        display: none;
+    }
+    .menu-toggle[aria-expanded="true"] .i-close {
+        display: inline;
+    }
+
+    .login {
+        --btn-color: var(--pink);
+        --btn-accent: var(--pink);
+    }
+    .login-bar {
+        margin-inline-start: 0.25rem;
+    }
+
+    .menu {
+        position: absolute;
+        top: calc(100% + 0.375rem);
+        right: var(--pad-x);
+        flex-direction: column;
+        gap: 2px;
+        width: max-content;
+        min-width: 14rem;
+        max-width: calc(100% - 2 * var(--pad-x));
+        padding: 0.5rem;
+        background: var(--color-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-layer);
+        box-shadow: var(--shadow-layer);
+        animation: fade-in var(--duration) ease-out;
+    }
+    .scrim {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: var(--scrim);
+        animation: fade-in var(--duration) ease-out;
+    }
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    .site-header[data-layout="wide"] .menu {
+        display: contents;
+    }
+    .site-header:not([data-layout="wide"]) .menu {
+        display: none;
+    }
+    .site-header:not([data-layout="wide"])[data-open] .menu {
+        display: flex;
+    }
+    .site-header:not([data-layout="wide"])[data-open] .scrim {
+        display: block;
+    }
+    .site-header[data-layout="wide"] .menu-toggle {
+        display: none;
+    }
+
+    .menu ul {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .item {
+        --icon: 1.125rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 3rem;
+        padding: 0 0.75rem;
+        font: inherit;
+        font-weight: 500;
+        text-align: start;
+        text-decoration: none;
+        white-space: nowrap;
+        color: var(--gray);
+        background: none;
+        border: 0;
+        border-radius: var(--radius-field);
+        cursor: pointer;
+        transition:
+            color var(--duration),
+            background-color var(--duration);
+    }
+    .item:hover {
+        color: var(--color-text);
+        background: var(--hover-tint);
+    }
+    .item[aria-current="page"] {
+        color: var(--color-text);
+        background: var(--hover-tint);
+    }
+
+    .updated {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.625rem;
+        min-height: 3rem;
+        margin: 0;
+        padding: 0 0.75rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: help;
+    }
+    .updated [data-date] {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .menu-links,
+    .sep {
+        display: none;
+    }
+    .login-menu {
+        display: none;
+    }
+    .sep {
+        height: 1px;
+        margin: 0.25rem 0.5rem;
+        background: var(--color-border);
+        border: 0;
+    }
+    .site-header[data-layout="narrow"] .pills {
+        display: none;
+    }
+    .site-header[data-layout="narrow"] .menu-links,
+    .site-header[data-layout="narrow"] .sep-links {
+        display: block;
+    }
+    .site-header:not([data-layout="wide"]) .sep-status {
+        display: block;
+        order: 1;
+    }
+    .site-header:not([data-layout="wide"]) .updated {
+        order: 2;
+    }
+    .site-header:is([data-layout="slim"], [data-layout="narrow"]) .login-menu {
+        display: inline-flex;
+        order: 4;
+        width: 100%;
+        height: 3rem;
+        margin-top: 0.25rem;
+    }
+    .site-header:is([data-layout="slim"], [data-layout="narrow"]) .login-bar {
+        display: none;
+    }
+    .site-header[data-layout="mid"] .login-bar {
+        margin-inline-end: 0.375rem;
+    }
+
+    .site-header[data-layout="wide"] .item {
+        width: auto;
+        min-height: var(--control-h);
+        gap: 0.5rem;
+        padding: 0 0.875rem;
+        border-radius: var(--radius-pill);
+    }
+    .site-header[data-layout="wide"] .updated {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0.125rem;
+        min-height: 0;
+        margin-inline: 0.625rem;
+        padding: 0;
+    }
+    .site-header[data-layout="wide"] .updated [data-date] {
+        font-size: 0.9375rem;
     }
 </style>
