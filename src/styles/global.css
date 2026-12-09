@@ -11,6 +11,7 @@
     --gold: #ffd966;
     --red: #c2410c;
     --black: #17131f;
+    --silver: #d1d5db;
 
     /* dark (default) */
     --color-bg: var(--black);
