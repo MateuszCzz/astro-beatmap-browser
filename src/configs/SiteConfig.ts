@@ -21,5 +21,6 @@ export const SiteConfig = {
 
     // Social previews
     ogImage: "/og-default-v1.png",
+    ogImageAlt: "osu!Feniks: farmable osu! beatmaps by skill bracket",
     twitterCard: "summary_large_image",
 } as const;

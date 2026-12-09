@@ -45,9 +45,7 @@ const blockIndexing = noindex || import.meta.env.PUBLIC_NOINDEX === "true";
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
 <meta name="twitter:card" content={sc.twitterCard} />
-<meta property="og:image:alt" content={sc.name} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={sc.ogImageAlt} />
 
 {
     jsonLd && (
