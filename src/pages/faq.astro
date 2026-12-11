@@ -4,58 +4,56 @@ import FaqItem from "../components/FaqItem.astro";
 
 const faqs = [
     {
-        question: "What is Osu!Feniks?",
-        answer: "Osu!Feniks is a community tool for osu! that helps players find the right beatmaps to play. New maps are ranked every day and tens of thousands are already in the ranked section, so finding a good one can be a struggle.\n\nOsu!Feniks pre-sorts beatmaps by **Farm Score**, so the best-performing maps surface easily and you spend less time searching and more time playing.",
+        question: "What is osu!Feniks?",
+        answer: "osu!Feniks is a community tool that finds farm maps in osu!. It ranks beatmaps by how well they work for players at your level, so you spend less time searching and more time playing.\n\nEach map gets a **farm score**, and the best ones show up first.",
     },
     {
-        question: 'What does "farm map" mean in osu!?',
-        answer: "In osu!, a **farm map** is a beatmap that gives a lot of performance points (**pp**) for the effort it takes, so players replay it to climb the rankings faster. Finding those maps among tens of thousands of ranked beatmaps is exactly what Osu!Feniks is built for.",
+        question: 'What is a "farm map" in osu!?',
+        answer: "A **farm map** is a beatmap that gives a lot of performance points (**pp**) for relatively little effort. Players replay these maps to climb the rankings faster.\n\nNew maps are ranked every day and tens of thousands are already in the ranked section, but only a small share are good farm. Finding them is what osu!Feniks is for.",
     },
     {
-        question: "What are the four rank tiers in Osu!Feniks?",
-        answer: "Players are grouped into four tiers by global rank:\n**Tier 1:** Mrekk to #1,000\n**Tier 2:** #1,001 to #10,000\n**Tier 3:** #10,001 to #100,000\n**Tier 4:** #100,001 to #500,000\n\nEach tier has its own map ranking, so you see what works for players near your level.",
+        question: "What are the four rank tiers in osu!Feniks?",
+        answer: "Tiers group players by global rank. Each tier has its own map ranking, so you see what works for players near your level.\n\n**Tier 1:** top players, #1 to #1,000\n**Tier 2:** 4-digit players, #1,001 to #10,000\n**Tier 3:** 5-digit players, #10,001 to #100,000\n**Tier 4:** 6-digit players, #100,001 to #300,000\n\nWhen looking for a map, start with the tier that contains your rank.",
     },
     {
-        question: "How is the Farm Score calculated?",
-        answer: "Farm Score estimates **how easy a map is to farm** compared to how much **pp** it gives. It combines several signals:\n• average pp players set on the map\n• how popular the map is\n• its average position in players' top plays\n• difficulty attributes (BPM, CS, AR and drain time)\n• rank date\n• how often similar maps appear in players' top plays\n\nEach map is then compared with the other maps in the same tier, and the ones that perform exceptionally well get the highest scores. **Farm Score is only comparable within a tier, never between tiers.**",
+        question: "How do I use osu!Feniks to find good farm maps to play?",
+        answer: "Choose the tier containing your rank, then work down the list from the top. Maps are ordered by farm score, best first.\n\nNarrow the list by the mods you play, tags and the difficulty values under **More filters**, or use badges like Rising Star and HD Friendly to spot standouts.",
     },
     {
-        question: "How reliable is the Farm Score?",
-        answer: "**...not that much.** The score is built only from **positive signals**: maps that a group of players successfully farmed. It can't see the hours spent grinding sets that never paid off, or the time spent training skills to set a score. Osu!Feniks tries to account for differences in map popularity, impossible maps that look very profitable, and survivorship bias, but some bias remains.\n\nThe only way to truly find the most farmable maps would be to lock 500,000 players in a room for a few weeks and have them play every single beatmap. Until then this project is the best available attempt.",
+        question: "How is the farm score calculated?",
+        answer: "The farm score rates how approachable, rewarding and reliable a map and mod combination is for gaining pp. It's the big number on each map card, and higher is better.\n\nIt combines these signals:\n• the average pp players set on the map\n• how popular the map is\n• its average position in players' top plays\n• difficulty: BPM, CS, AR and drain time\n• the aim and speed components of its difficulty\n• ranked date\n• how often similar maps appear in top plays in the tier\n\nEach map is then compared with the other maps in the same tier, and the ones that stand out get the highest farm score. **A farm score only makes sense within its tier.** Scores from different tiers can't be compared.",
     },
     {
-        question: "Where does the Osu!Feniks data come from?",
-        answer: "The data comes from the top 100 scores of players in each tier. Results are grouped by difficulty and mod combination, and groups with too few samples go through noise removal.\n\nCoverage varies and is deliberately limited to reduce the load on osu! servers, so if one of your top plays is missing from the list, that is expected behavior rather than a bug.",
+        question: "How reliable is the farm score?",
+        answer: "It's a good guide, not a guarantee. A high score means a map is worth trying, not that it will be easy.\n\nosu! rewards many different skills, such as aim, flow and control, so not every map fits every player. The score is also built only from **positive signals**: plays that worked for the average player. It can't see the hours spent on maps that never paid off, or the time spent training the skills behind a score.\n\nosu!Feniks corrects for map popularity, impossible maps that look very profitable, and survivorship bias, but some bias remains in the data.",
     },
     {
-        question: "Which osu! mods does Osu!Feniks cover?",
-        answer: "Osu!Feniks covers **NM** (No Mod), **DT** (Double Time), **HR** (Hard Rock) and **DT+HR**.\n\nScores with EZ (Easy) and TD (Touch Device) are filtered out. HD (Hidden), FL (Flashlight) and CL (Classic) are stripped and the score is merged with its counterpart without that mod. For example, HD+NC counts as DT.",
+        question: "What do the badges on a map mean?",
+        answer: "Badges are extra labels that mark notable features of a map. You can filter by them, and hovering a badge (or pressing and holding it on touch) shows a short explanation.\n\n**HD Friendly:** players often use Hidden when playing this map.\n**Spaced:** most of the difficulty comes from the spacing between circles.\n**Dense:** most of the difficulty comes from the density of circles.\n**Universal:** a long-standing map played by most of the community, usually with different mods.\n**Rising Star:** a newer map that is already a reliable way to gain pp.\n**Tier Favorite:** a map found in players' top plays more than any other.\n**Farm Pack:** part of a set that has multiple difficulties good for gaining pp.\n\nThe first two labels on a card are its tier and mod, for example T1 and HR.",
     },
     {
-        question: "What do Pass%, Hidden% and FC% mean?",
-        answer: "**Pass:** the global share of plays that pass the map, regardless of mods or tier. A high Pass doesn't mean an average player can clear the map with DT.\n**Hidden:** the share of plays set with HD.\n**FC:** the share of scores in the selected tier that finished with almost the maximum combo.",
+        question: "Which osu! modes and mods does osu!Feniks cover?",
+        answer: "osu!Feniks is built around the standard mode only, and four basic mod combinations.\n\n**NM:** no mod\n**HR:** Hard Rock\n**DT:** Double Time\n**HRDT:** Hard Rock and Double Time together\n\nScores with other difficulty impacting mods, such as EZ (Easy), HT (Half Time), FL (Flashlight) and TD (Touch Device), are left out. Mods that don't impact the difficulty, like AC (Accuracy Challenge) or SD (Sudden Death), are treated as the same play without them. Scores set with NC (Nightcore) are counted as DT (Double Time).\n\nHD (Hidden) doesn't affect the ranking, but it's still tracked. It shows up as HD rate on each map card.\n\nOther game modes and reading focused mods are planned for later versions of osu!Feniks.",
     },
     {
-        question:
-            "What do Top-25%, Aim share%, Max pp and Median pp gain mean?",
-        answer: "**Top-25:** how often the map appears in a player's top 25 plays. Very popular maps tend to perform worse because more people attempt them and more of those attempts end in a choke, unless a map is so absurdly hard that only the best players of a tier can clear it.\n\n**Aim share:** shows where the map's star rating comes from. A high share means difficulty comes mostly from distance between circles (like Reform Bass Sl*t's slow, spaced jumps), while a low share means it comes from density (like Rog unlimited's fast, stacked streams).\n\n**Max pp:** the highest pp observed on the map in the selected tier with the selected mods, potentially modified by HD, FL and CL.\n\n**Median pp gain:** the typical pp a player gains from the map once the score is weighted by its position in their top plays.",
+        question: "Why should I log in with osu!?",
+        answer: "Logging in with your osu! account lets osu!Feniks see your current top plays, so you can quickly hide maps you've already set a score on. Browsing maps works without it.",
     },
     {
-        question: "Why do I need to log in with osu!?",
-        answer: "A top slice of the data for each tier is available without logging in. To dive deeper, **log in with your osu! account**. Logging in also lets Osu!Feniks show your own scores on maps.\n\nIf something still doesn't work after you log in, blame the evil scraping robots (occasionally me, but mostly the robots).",
-    },
-    {
-        question: "Will you add new features to Osu!Feniks?",
-        answer: "Osu!Feniks is still in **early development**, so new features and changes are likely to appear over time.",
-    },
-    {
-        question: "How often is the Osu!Feniks data updated?",
-        answer: "Roughly **every few months**. Each update is an extensive and slow process, so new maps and recent scores can take a while to show up.\n\nTo see how fresh the data is, check the **last updated marker at the top of the page**.",
+        question: "Will you add new features to osu!Feniks?",
+        answer: "Yes. Other game modes and reading focused mods are planned for later versions.\n\nIf you have an idea or found a problem, use the **Feedback** link in the header.",
     },
 ];
-//TODO:ADD MARKER
 const toHtml = (s: string) =>
-    s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br />");
+    s
+        .split("\n\n")
+        .map(
+            (p) =>
+                `<p>${p
+                    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                    .replace(/\n/g, "<br />")}</p>`,
+        )
+        .join("");
 const toPlain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "$1");
 
 const faqSchema = {
@@ -73,33 +71,39 @@ const faqSchema = {
 ---
 
 <BaseLayout
-    title="Osu!Feniks FAQ: Farm Score, Tiers and Beatmap Data"
-    description="Answers about Osu!Feniks: how Farm Score is calculated, how the four rank tiers work, where osu! beatmap data comes from, and what the map stats mean."
+    title="FAQ: Farm Maps, Farm Score and Rank Tiers"
+    description="Answers about osu!Feniks: how to find osu! farm maps for your rank, how the farm score works, and what the rank tiers, badges and mods mean."
     jsonLd={faqSchema}
 >
-    <h1>Osu!Feniks FAQ</h1>
+    <h1>osu!Feniks FAQ</h1>
     <p class="intro">
-        Osu!Feniks helps osu! players find farm maps by ranking beatmaps with a
-        <strong>Farm Score</strong> for each rank tier. Here is how it works.
+        Answers about finding farm maps, how the farm score works, and what the
+        rank tiers, badges and mods mean.
     </p>
 
     <div class="faq-list">
-        {
-            faqs.map((faq) => (
-                <FaqItem question={faq.question}>
-                    <p set:html={toHtml(faq.answer)} />
-                </FaqItem>
-            ))
-        }
+        {faqs.map((faq) => (
+            <FaqItem question={faq.question}>
+                <p set:html={toHtml(faq.answer)} />
+            </FaqItem>
+        ))}
     </div>
 </BaseLayout>
 
 <style>
-    .intro {
-        max-width: var(--width-content);
-        margin-bottom: var(--space-md);
+    h1 {
+        margin-block: 0 0.25rem;
+        font-size: var(--text-lg);
     }
-
+    .intro {
+        margin: 0 0 var(--space-md);
+        font-size: 0.9375rem;
+        color: var(--gray);
+    }
+    .intro strong {
+        color: var(--color-text);
+        font-weight: 600;
+    }
     .faq-list {
         display: grid;
         gap: var(--space-sm);
